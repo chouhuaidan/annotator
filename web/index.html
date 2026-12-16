@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Annotator</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <main id="home" hidden>
+    <aside class="library-sidebar">
+      <div class="brand"><span class="brand-mark" data-icon="logo"></span>Annotator</div>
+      <nav><button class="nav-active" id="library-nav" data-prefix="library">Library</button></nav>
+      <div class="sidebar-bottom">
+        <button data-action="shortcuts" data-prefix="keyboard">Keyboard shortcuts</button>
+        <button data-action="exit" data-prefix="exit">Exit app</button>
+      </div>
+    </aside>
+    <section class="library-main">
+      <div class="library-heading">
+        <h1>Library</h1>
+        <div class="actions">
+          <button data-action="blank" data-prefix="plus">New blank PDF</button>
+          <button class="primary" data-action="import" data-prefix="upload">Import PDF</button>
+        </div>
+      </div>
+      <section id="recent" aria-label="Recent documents">
+        <header class="recent-heading"><h2>Recent documents</h2><span id="recent-count"></span></header>
+        <div id="recent-grid"></div>
+        <div id="empty" hidden>
+          <span class="empty-icon" data-icon="page"></span>
+          <h3>No documents yet</h3>
+          <p>Import a PDF or start with a blank page.</p>
+          <button data-action="import" data-prefix="upload">Import PDF</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <main id="editor" hidden>
+    <header class="editor-header">
+      <button class="icon-button home-button" data-action="home" data-icon="home" aria-label="Library" title="Library"></button>
+      <div class="file-group">
+        <button id="files-button" aria-expanded="false" data-suffix="chevron">Files</button>
+        <div id="files-menu" class="menu" hidden>
+          <button data-action="save" data-prefix="save">Save PDF <kbd id="save-key"></kbd></button>
+          <button data-action="export" data-prefix="download">Export PDF</button>
+          <button data-action="shortcuts" data-prefix="keyboard">Keyboard shortcuts</button>
+          <button data-action="home" data-prefix="library">Back to library</button>
+          <button data-action="exit" data-prefix="exit">Exit app</button>
+        </div>
+      </div>
+      <div class="document-title"><strong id="document-name"></strong><span id="save-state" aria-live="polite"></span></div>
+      <div class="header-actions">
+        <button class="icon-button" data-action="undo" data-icon="undo" aria-label="Undo" title="Undo"></button>
+        <button class="icon-button" data-action="redo" data-icon="redo" aria-label="Redo" title="Redo"></button>
+        <button class="primary" data-action="export" data-prefix="download">Export PDF</button>
+      </div>
+    </header>
+    <div class="workspace">
+      <nav class="tools" aria-label="Annotation tools"><div id="tool-buttons"></div></nav>
+      <div id="viewport" tabindex="0" aria-label="PDF canvas">
+        <div id="pages"></div>
+        <div class="page-controls">
+          <button class="icon-button" data-action="add-page" data-icon="plus" aria-label="Add page" title="Add page"></button>
+          <button class="icon-button" data-action="remove-page" data-icon="minus" aria-label="Remove last page" title="Remove last page"></button>
+        </div>
+      </div>
+      <aside class="inspector">
+        <header><h2>Properties</h2><button class="icon-button" data-action="shortcuts" data-icon="keyboard" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"></button></header>
+        <section class="property">
+          <div class="property-label"><h3 id="size-label">Brush size</h3><output id="size-value"></output></div>
+          <input id="size" type="range" min="1" max="100" aria-labelledby="size-label">
+        </section>
+        <section class="property">
+          <div class="property-label"><h3>Color</h3><span id="swatch"></span></div>
+          <div class="color-picker">
+            <canvas id="spectrum" width="280" height="208" aria-label="Hue and saturation"></canvas>
+            <input id="lightness" type="range" min="0" max="100" aria-label="Lightness">
+          </div>
+          <div class="color-values">
+            <label>HEX <input id="hex" type="text" maxlength="7" spellcheck="false" aria-label="Hex color"></label>
+            <label>R <input id="red" type="number" min="0" max="255" aria-label="Red"></label>
+            <label>G <input id="green" type="number" min="0" max="255" aria-label="Green"></label>
+            <label>B <input id="blue" type="number" min="0" max="255" aria-label="Blue"></label>
+          </div>
+          <div class="swatches" id="swatches" aria-label="Color presets"></div>
+        </section>
+        <section class="property opacity-section">
+          <label for="opacity">Opacity</label>
+          <div class="opacity-control">
+            <output id="opacity-value" for="opacity"></output>
+            <div class="opacity-knob" id="opacity-knob">
+              <span aria-hidden="true"></span>
+              <input id="opacity" type="range" min="0" max="100" value="100">
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <footer class="editor-footer">
+      <div class="page-position">
+        <button class="icon-button" data-action="prev-page" data-icon="up" title="Previous page" aria-label="Previous page"></button>
+        <input id="page-number" type="number" min="1" value="1" aria-label="Page number">
+        <span id="page-count"></span>
+        <button class="icon-button" data-action="next-page" data-icon="down" title="Next page" aria-label="Next page"></button>
+      </div>
+      <div class="zoom-tools">
+        <button class="icon-button" data-action="zoom-out" data-icon="minus" aria-label="Zoom out" title="Zoom out"></button>
+        <output id="zoom-value">100%</output>
+        <button class="icon-button" data-action="zoom-in" data-icon="plus" aria-label="Zoom in" title="Zoom in"></button>
+        <button data-action="fit" data-prefix="fit">Fit width</button>
+      </div>
+    </footer>
+  </main>
+
+  <input id="file-input" type="file" accept="application/pdf,.pdf" hidden>
+  <dialog id="blank-dialog">
+    <form id="blank-form">
+      <header><h2>New blank PDF</h2><button type="button" class="icon-button" data-close="blank-dialog" data-icon="close" aria-label="Close"></button></header>
+      <label>Document name<input id="blank-name" value="Untitled" required maxlength="120"></label>
+      <label>Number of pages<input id="blank-pages" type="number" min="1" max="400" value="1" required></label>
+      <footer><button type="button" data-close="blank-dialog">Cancel</button><button type="submit" class="primary">Create PDF</button></footer>
+    </form>
+  </dialog>
+  <dialog id="shortcuts-dialog">
+    <header><h2>Keyboard shortcuts</h2><button class="icon-button" data-close="shortcuts-dialog" data-icon="close" aria-label="Close"></button></header>
+    <div id="shortcut-list"></div>
+    <footer><button id="reset-shortcuts">Reset defaults</button><button class="primary" data-close="shortcuts-dialog">Done</button></footer>
+  </dialog>
+  <dialog id="close-dialog">
+    <header><h2>Save your changes?</h2></header>
+    <p>Your latest edits haven’t been saved to the library.</p>
+    <footer><button data-close="close-dialog">Cancel</button><button id="discard-close">Discard</button><button class="primary" id="save-close">Save PDF</button></footer>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
